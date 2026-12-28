@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banking Data Analysis — Quantitative Note</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --paper: #fafafa;
+      --white: #ffffff;
+      --ink: #141413;
+      --muted: #525252;
+      --rule: #dcdcdc;
+      --forest: #14532d;
+      --slate: #6b7280;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "IBM Plex Sans", system-ui, sans-serif; background: var(--paper); color: var(--ink); line-height: 1.6; font-size: 16px; }
+    h1, h2, .serif { font-family: "IBM Plex Serif", Georgia, serif; }
+    a { color: var(--forest); text-decoration: none; border-bottom: 1px solid rgba(20,83,45,.32); }
+    :focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
+    .num { font-variant-numeric: tabular-nums; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    header { border-bottom: 2px solid var(--ink); padding: 18px 0; }
+    .head-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+    .brand { font-family: "IBM Plex Serif", Georgia, serif; font-weight: 600; font-size: 1.05rem; color: var(--ink); border: 0; }
+    nav { display: flex; gap: 22px; font-size: 0.92rem; }
+    nav a { color: var(--muted); border: 0; }
+    nav a:hover { color: var(--ink); }
+
+    /* Quiet Swiss bank headline */
+    .report-head { padding: 48px 0 36px; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 40px; align-items: end; }
+    h1 { font-size: clamp(2rem, 3.8vw, 2.85rem); font-weight: 500; line-height: 1.14; letter-spacing: -0.02em; margin-bottom: 14px; }
+    .lead { color: var(--muted); max-width: 60ch; }
+    .key-fig { text-align: right; border-left: 1px solid var(--rule); padding-left: 28px; }
+    .key-fig .val { font-family: "IBM Plex Serif", Georgia, serif; font-size: 3.1rem; font-weight: 500; line-height: 1; color: var(--forest); font-variant-numeric: tabular-nums; }
+    .key-fig .lbl { font-size: 0.88rem; color: var(--muted); margin-top: 8px; }
+
+    section.ledger { padding: 44px 0; border-bottom: 1px solid var(--rule); }
+    section.ledger:last-of-type { border-bottom: 0; }
+    h2 { font-size: 1.55rem; font-weight: 500; margin-bottom: 8px; }
+    p.sub { color: var(--muted); max-width: 66ch; margin-bottom: 22px; }
+
+    .controls { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    button {
+      font-family: inherit; font-size: 0.88rem; padding: 7px 14px;
+      background: var(--white); color: var(--ink); border: 1px solid var(--rule); cursor: pointer;
+    }
+    button.active { background: var(--forest); color: #fff; border-color: var(--forest); }
+
+    table { width: 100%; border-collapse: collapse; background: var(--white); border-top: 1px solid var(--ink); font-size: 0.93rem; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--rule); text-align: left; }
+    th { font-weight: 600; font-size: 0.84rem; color: var(--muted); }
+    th.r, td.r { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .split { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 36px; align-items: start; }
+    .chart-box { height: 260px; background: var(--white); border: 1px solid var(--rule); padding: 16px; }
+
+    /* Inline ROI calculator */
+    .roi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 24px; background: var(--white); border: 1px solid var(--rule); margin-bottom: 14px; }
+    .roi-grid label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 6px; }
+    .roi-grid strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--forest); }
+    .roi-out { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); background: var(--white); }
+    .roi-out div { padding: 18px 20px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+    .roi-out div:last-child { border-right: 0; }
+    .roi-out span { display: block; font-size: 0.84rem; color: var(--muted); }
+    .roi-out strong { font-family: "IBM Plex Serif", serif; font-size: 1.6rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .roi-out strong.save { color: var(--forest); }
+    .disclosure { margin-top: 14px; font-size: 0.86rem; color: var(--muted); max-width: 72ch; border-left: 3px solid var(--forest); padding: 10px 14px; background: #f1f5f2; }
+
+    footer { border-top: 2px solid var(--ink); padding: 24px 0 36px; font-size: 0.9rem; color: var(--muted); }
+    .foot-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+
+    @media (max-width: 860px) {
+      .report-head, .split, .roi-grid, .roi-out { grid-template-columns: 1fr; }
+      .key-fig { text-align: left; border-left: 0; border-top: 1px solid var(--rule); padding: 20px 0 0; }
+      .roi-out div { border-right: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap head-row">
+      <a class="brand" href="#top">Banking Data Analysis</a>
+      <nav aria-label="Primary">
+        <a href="#results">Benchmark ledger</a>
+        <a href="#imbalance">Imbalance &amp; outliers</a>
+        <a href="#campaign">Campaign estimator</a>
+        <a href="https://github.com/Ayushkumr1/Banking-data-analysis" target="_blank" rel="noopener">Source repository</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <section class="report-head">
+      <div>
+        <h1>Term-deposit subscription prediction under 89:11 imbalance</h1>
+        <p class="lead">Tuned Random Forest classification on Portuguese bank marketing records after IQR outlier capping and SMOTETomek(0.75) resampling, raising accuracy 10.3 percentage points over cross-validated Logistic Regression.</p>
+      </div>
+      <div class="key-fig">
+        <div class="val">90.67%</div>
+        <div class="lbl">Test accuracy, Random Forest (0.90 macro F1, 0.91 weighted F1)</div>
+      </div>
+    </section>
+
+    <section class="ledger" id="results">
+      <h2>Model benchmark ledger</h2>
+      <p class="sub">Evaluated on the held-out 20% test partition (10,135 rows) drawn from 50,674 SMOTETomek-resampled observations.</p>
+      <div class="controls">
+        <button type="button" class="active" data-m="overall">Overall scores</button>
+        <button type="button" data-m="class">Per-class F1</button>
+      </div>
+      <div class="split">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Model</th><th>Tuning</th><th class="r">Accuracy</th><th class="r">Macro F1</th><th class="r">Class 0 F1</th><th class="r">Class 1 F1</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Random Forest</strong></td><td>RandomizedSearchCV (5-fold)</td><td class="r"><strong>90.67%</strong></td><td class="r"><strong>0.90</strong></td><td class="r"><strong>0.92</strong></td><td class="r"><strong>0.89</strong></td></tr>
+              <tr><td>Logistic Regression</td><td>GridSearchCV (Stratified 5)</td><td class="r">80.37%</td><td class="r">0.80</td><td class="r">0.83</td><td class="r">0.76</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:0.88rem;color:var(--muted);margin-top:14px;">Random Forest gained 13 points of F1 on the minority subscriber class (0.76 to 0.89), capturing non-linear interactions across occupation, previous outcome, and contact timing.</p>
+        </div>
+        <div class="chart-box"><canvas id="modelChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="ledger" id="imbalance">
+      <h2>Class resampling and IQR outlier fences</h2>
+      <p class="sub">Raw training data (32,950 rows) skews heavily toward non-subscribers (~89:11). Resampling with SMOTETomek(0.75) balances majority and minority examples before model fitting.</p>
+      <div class="split">
+        <div class="chart-box"><canvas id="balChart"></canvas></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Feature</th><th class="r">Action / Fence</th><th>Rationale</th></tr></thead>
+            <tbody>
+              <tr><td><code>age</code></td><td class="r">Cap 69.5 yrs</td><td>Controls right-skewed tail above retirement bracket.</td></tr>
+              <tr><td><code>duration</code></td><td class="r">Cap 643.0 s</td><td>Prevents unusually long calls from dominating weights.</td></tr>
+              <tr><td><code>campaign</code></td><td class="r">Cap 6.0 calls</td><td>Limits extreme repeat-contact outliers.</td></tr>
+              <tr><td><code>pdays, previous</code></td><td class="r">Dropped</td><td>Low-variance historical fields removed.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="ledger" id="campaign">
+      <h2>Outbound campaign cost estimator</h2>
+      <p class="sub">Compares calling every prospect against targeting the top 30% scored slice.</p>
+      <div class="roi-grid">
+        <div><label for="pSlider"><span>Target prospects</span> <strong id="pVal">10,000</strong></label><input type="range" id="pSlider" min="1000" max="50000" step="1000" value="10000" /></div>
+        <div><label for="cSlider"><span>Cost per call</span> <strong id="cVal">€3.50</strong></label><input type="range" id="cSlider" min="1" max="10" step="0.5" value="3.5" /></div>
+        <div><label for="vSlider"><span>Deposit net value</span> <strong id="vVal">€120</strong></label><input type="range" id="vSlider" min="50" max="400" step="10" value="120" /></div>
+      </div>
+      <div class="roi-out">
+        <div><span>Blind calling (100%)</span><strong id="blindCost">€35,000</strong></div>
+        <div><span>Targeted calling (30%)</span><strong id="mlCost">€10,500</strong></div>
+        <div><span>Illustrative call-center saving</span><strong class="save" id="callSave">€24,500</strong></div>
+      </div>
+      <div class="disclosure">Production note: call <code>duration</code> is only known after a call finishes. While included in the benchmark dataset, live pre-call scoring should exclude <code>duration</code> to avoid data leakage.</div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-row">
+      <span>Ayush Kumar</span>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;">
+        <a href="https://github.com/Ayushkumr1/Banking-data-analysis" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://ayushkumr1.github.io/" target="_blank" rel="noopener">Portfolio</a>
+        <a href="https://www.linkedin.com/in/ayushkumr" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    new Chart(document.getElementById('balChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Raw train (~89:11)', 'SMOTETomek (0.75)'],
+        datasets: [
+          { label: 'Class 0 (no)', data: [29325, 28992], backgroundColor: '#9ca3af' },
+          { label: 'Class 1 (yes)', data: [3625, 21682], backgroundColor: '#14532d' }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: { x: { stacked: true, ticks: { color: '#525252' }, grid: { display: false } }, y: { stacked: true, ticks: { color: '#525252' }, grid: { color: '#e5e5e5' } } },
+        plugins: { legend: { position: 'bottom', labels: { color: '#525252' } } }
+      }
+    });
+
+    let modelChart;
+    function drawModel(m) {
+      if (modelChart) modelChart.destroy();
+      const data = m === 'overall'
+        ? { labels: ['Random Forest', 'Logistic Regression'], datasets: [{ label: 'Accuracy (%)', data: [90.67, 80.37], backgroundColor: '#14532d' }, { label: 'Macro F1 (%)', data: [90, 80], backgroundColor: '#6b7280' }] }
+        : { labels: ['Random Forest', 'Logistic Regression'], datasets: [{ label: 'Class 0 F1 (%)', data: [92, 83], backgroundColor: '#6b7280' }, { label: 'Class 1 F1 (%)', data: [89, 76], backgroundColor: '#14532d' }] };
+      modelChart = new Chart(document.getElementById('modelChart'), {
+        type: 'bar', data,
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: { x: { ticks: { color: '#525252' }, grid: { display: false } }, y: { min: 65, max: 100, ticks: { color: '#525252' }, grid: { color: '#e5e5e5' } } },
+          plugins: { legend: { position: 'bottom', labels: { color: '#525252' } } }
+        }
+      });
+    }
+    document.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-m]').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); drawModel(b.dataset.m);
+    }));
+    drawModel('overall');
+
+    function updateRoi() {
+      const p = Number(document.getElementById('pSlider').value);
+      const c = Number(document.getElementById('cSlider').value);
+      const v = Number(document.getElementById('vSlider').value);
+      document.getElementById('pVal').textContent = p.toLocaleString();
+      document.getElementById('cVal').textContent = '€' + c.toFixed(2);
+      document.getElementById('vVal').textContent = '€' + v;
+      const blind = p * c, ml = p * 0.3 * c;
+      document.getElementById('blindCost').textContent = '€' + Math.round(blind).toLocaleString();
+      document.getElementById('mlCost').textContent = '€' + Math.round(ml).toLocaleString();
+      document.getElementById('callSave').textContent = '€' + Math.round(blind - ml).toLocaleString();
+    }
+    ['pSlider', 'cSlider', 'vSlider'].forEach(id => document.getElementById(id).addEventListener('input', updateRoi));
+    updateRoi();
+  </script>
+</body>
+</html>
