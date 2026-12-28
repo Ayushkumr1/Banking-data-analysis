@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0D1117,50:065F46,100:14B8A6&height=170&section=header&text=Banking%20Data%20Analysis&fontSize=38&fontColor=FFFFFF&animation=fadeIn&fontAlignY=38&desc=Term%20Deposit%20Subscription%20Prediction%20%26%20Imbalanced%20Classification&descAlignY=62&descSize=16" width="100%" alt="Banking Data Analysis Banner" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0D1117,50:065F46,100:14B8A6&height=170&section=header&text=Banking%20Data%20Analysis&fontSize=38&fontColor=FFFFFF&animation=fadeIn&fontAlignY=38&desc=Term%20Deposit%20Subscription%20Prediction%20and%20Imbalanced%20Classification&descAlignY=62&descSize=16" width="100%" alt="Banking Data Analysis Banner" />
 
 <a href="https://github.com/Ayushkumr1/Banking-data-analysis">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=20&duration=3000&pause=1000&color=2DD4BF&center=true&vCenter=true&width=640&lines=90.67%25+Accuracy+with+Tuned+Random+Forest;SMOTETomek+Resampling+for+89%3A11+Class+Imbalance;Portuguese+Bank+Marketing+EDA+%26+Classification" alt="Typing SVG" />
