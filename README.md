@@ -11,6 +11,7 @@
   <img src="https://img.shields.io/badge/Best%20Accuracy-90.67%25-238636?style=flat-square" alt="90.67% Accuracy" />
   <img src="https://img.shields.io/badge/Macro%20F1-0.90-14B8A6?style=flat-square" alt="0.90 Macro F1" />
   <img src="https://img.shields.io/badge/Resampling-SMOTETomek-0F766E?style=flat-square" alt="SMOTETomek" />
+  <a href="https://ayushkumr1.github.io/Banking-data-analysis/"><img src="https://img.shields.io/badge/Live%20Interactive%20Demo-GitHub%20Pages-238636?style=flat-square&logo=githubpages&logoColor=white" alt="Live Interactive Demo" /></a>
 </p>
 
 </div>
